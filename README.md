@@ -24,8 +24,8 @@ Supports **1.21.11, 26.1.2, 26.2, and 26.3**. No server installation is needed.
 Untested modes stay hidden. Results are cached, so new tiers may take time
 to appear. Nearby players refresh after at least five minutes; distant tab players
 refresh after at least fifteen minutes. Provider-specific longer cache times still apply.
-Cached results survive reconnects during the same game session. Only supported
-premium Minecraft identities are used.
+Cached results survive reconnects during the same game session. Other providers require premium Minecraft identities. PrimeTiers also supports
+offline Java username matches, labeled as unverified. Bedrock is excluded.
 
 ## Controls
 

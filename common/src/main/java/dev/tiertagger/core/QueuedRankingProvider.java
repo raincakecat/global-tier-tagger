@@ -35,6 +35,8 @@ abstract class QueuedRankingProvider implements RankingProvider {
  private boolean closed;
  private String service="Not checked";
  private UUID failedPlayer;
+ private Job activeJob;
+ private Set<UUID> livePlayers;
  private CompletableFuture<?> activeHttp;
  private final ThreadLocal<Integer> requestGeneration=new ThreadLocal<>();
 
@@ -63,6 +65,9 @@ abstract class QueuedRankingProvider implements RankingProvider {
   if(job!=null)return PlayerLookup.of(job.running?PlayerLookup.Phase.FETCHING:PlayerLookup.Phase.QUEUED);
   return outcome==null?PlayerLookup.of(PlayerLookup.Phase.NOT_REQUESTED):outcome;
  }
+ public synchronized long nextBackgroundAt(UUID id,boolean nearby,long time){if(bulk&&snapshotExpires>time)return snapshotExpires;var e=cache.get(id);var o=outcomes.get(jobKey(id));if(o!=null&&o.failed())return Math.max(time+1000,o.retryAtMillis());return e!=null&&e.complete?e.updated+Math.max(ttl,nearby?300_000:900_000):time+1000;}
+ public synchronized void retainPlayers(Set<UUID> players){livePlayers=Set.copyOf(players);for(var job:new ArrayList<>(pending.values()))if(!job.foreground&&!job.running&&!needed(job)){worker.getQueue().remove(job);pending.remove(job.key,job);}}
+ private boolean needed(Job job){return job.foreground||livePlayers==null||(bulk?!livePlayers.isEmpty():livePlayers.contains(job.id));}
  public void request(UUID id){enqueue(id,false);}
  public synchronized void requestBackground(UUID id,boolean nearby){var e=cache.get(id);long interval=Math.max(ttl,nearby?300_000:900_000);if(!bulk&&e!=null&&e.complete&&now.getAsLong()-e.updated<interval)return;enqueue(id,false);}
  public void requestForeground(UUID id){enqueue(id,true);}
@@ -88,7 +93,7 @@ abstract class QueuedRankingProvider implements RankingProvider {
   final UUID id,key;final int epoch;boolean running,foreground;
   Job(UUID id,UUID key,int epoch){this.id=id;this.key=key;this.epoch=epoch;}
   public void run(){
-   synchronized(QueuedRankingProvider.this){if(closed||epoch!=generation)return;running=true;}
+   synchronized(QueuedRankingProvider.this){if(closed||epoch!=generation)return;if(!needed(this)){pending.remove(key,this);return;}running=true;activeJob=this;}
    requestGeneration.set(epoch);
    try{
     if(bulk){var values=fetchSnapshot();synchronized(QueuedRankingProvider.this){if(!valid(epoch))return;snapshot=Map.copyOf(values);snapshotExpires=now.getAsLong()+ttl;}}
@@ -96,7 +101,7 @@ abstract class QueuedRankingProvider implements RankingProvider {
     synchronized(QueuedRankingProvider.this){if(valid(epoch)){outcomes.remove(key);lastSuccess=now.getAsLong();consecutiveFailures=0;failedPlayer=null;service=connectedLabel();trim();}}
    }catch(PartialFailure e){failure(this,e.cause,e.ranks);}
    catch(Exception e){failure(this,e,null);if(e instanceof InterruptedException)Thread.currentThread().interrupt();}
-   finally{synchronized(QueuedRankingProvider.this){pending.remove(key,this);}requestGeneration.remove();}
+   finally{synchronized(QueuedRankingProvider.this){pending.remove(key,this);if(activeJob==this)activeJob=null;}requestGeneration.remove();}
   }
  }
  private synchronized boolean valid(int epoch){return !closed&&epoch==generation;}
@@ -106,21 +111,21 @@ abstract class QueuedRankingProvider implements RankingProvider {
   long delay=error instanceof HttpFailure h?Math.max(60,h.retrySeconds)*1000:60_000;
   if(error instanceof HttpFailure h&&(h.code==400||h.code==422)&&!bulk)delay=300_000;
   long retry=now.getAsLong()+delay;
-  if(serviceFailure){delay=Math.max(delay,Math.min(900_000L,60_000L << Math.min(4,consecutiveFailures++)));retry=now.getAsLong()+delay;pausedUntil=Math.max(pausedUntil,retry);service=ProviderStatus.failure(error).label();failedPlayer=job.id;}
+  if(serviceFailure){delay=Math.max(delay,Math.min(900_000L,60_000L << Math.min(4,consecutiveFailures++)));retry=now.getAsLong()+delay+(consecutiveFailures>1?ThreadLocalRandom.current().nextLong(1001):0);pausedUntil=Math.max(pausedUntil,retry);service=ProviderStatus.failure(error).label();failedPlayer=job.id;}
   String reason=error instanceof HttpFailure h?((h.code==400||h.code==422)?"Player request rejected (HTTP "+h.code+")":ProviderStatus.http(h.code).reason()):ProviderStatus.failure(error).reason();
   if(partial!=null&&!partial.isEmpty())cache.put(job.id,new Entry(partial,now.getAsLong()+Math.max(ttl,960_000),false,now.getAsLong()));
   outcomes.put(job.key,new PlayerLookup(partial!=null&&!partial.isEmpty()?PlayerLookup.Phase.PARTIAL:PlayerLookup.Phase.FAILED,reason,retry));trim();
  }
  private void trim(){cache.entrySet().removeIf(e->e.getValue().expires<=now.getAsLong());while(cache.size()>2048)cache.remove(cache.keySet().iterator().next());while(outcomes.size()>4096)outcomes.remove(outcomes.keySet().iterator().next());}
  private void awaitBudget()throws InterruptedException {
-  for(;;){long wait; synchronized(this){Integer epoch=requestGeneration.get();if(epoch==null||!valid(epoch))throw new CancellationException();wait=Math.max(pausedUntil-now.getAsLong(),TimeUnit.NANOSECONDS.toMillis(nextStartNanos-System.nanoTime()));if(wait<=0){nextStartNanos=System.nanoTime()+spacingNanos;service="Checking";return;}}Thread.sleep(Math.min(250,Math.max(1,wait)));}
+  for(;;){long wait; synchronized(this){Integer epoch=requestGeneration.get();if(epoch==null||!valid(epoch)||activeJob==null||!needed(activeJob))throw new CancellationException();wait=Math.max(pausedUntil-now.getAsLong(),TimeUnit.NANOSECONDS.toMillis(nextStartNanos-System.nanoTime()));if(wait<=0){nextStartNanos=System.nanoTime()+spacingNanos;service="Checking";return;}}Thread.sleep(Math.min(250,Math.max(1,wait)));}
  }
  protected final String get(String url)throws Exception{return exchange(URI.create(url));}
  protected final String getProfile(String url)throws Exception{try{return get(url);}catch(HttpFailure e){if(e.code==404)return null;throw e;}}
  private String exchange(URI uri)throws Exception{
   awaitBudget();int epoch=requestGeneration.get();
   CompletableFuture<HttpResponse<byte[]>> future;
-  synchronized(this){if(!valid(epoch))throw new CancellationException();TrafficStats.request(providerId);future=http.sendAsync(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(12)).header("Accept","application/json").header("User-Agent","GlobalTierTagger/1.0.3").GET().build(),HttpBodies.limited(bulk?8*1024*1024:1024*1024,n->TrafficStats.bytes(providerId,n)));activeHttp=future;}
+  synchronized(this){if(!valid(epoch))throw new CancellationException();TrafficStats.request(providerId);future=http.sendAsync(HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(12)).header("Accept","application/json").header("User-Agent","GlobalTierTagger/1.0.4").GET().build(),HttpBodies.limited(bulk?8*1024*1024:1024*1024,n->TrafficStats.bytes(providerId,n)));activeHttp=future;}
   HttpResponse<byte[]> response;
   try{response=future.get(13,TimeUnit.SECONDS);}catch(ExecutionException e){if(e.getCause() instanceof Exception cause)throw cause;throw e;}catch(TimeoutException e){future.cancel(true);throw new HttpTimeoutException("Request timed out");}
   finally{synchronized(this){if(activeHttp==future)activeHttp=null;}}

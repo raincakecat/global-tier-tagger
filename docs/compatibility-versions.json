@@ -1,6 +1,6 @@
 {
   "source": "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml",
-  "checkedDate": "2026-11-19",
+  "checkedDate": "2026-12-02",
   "versions": {
     "1.21.11": [
       "0.141.6+1.21.11",
@@ -18,10 +18,10 @@
       "0.159.0+26.2"
     ],
     "26.3": [
-      "0.166.2+26.3",
-      "0.166.0+26.3",
-      "0.165.2+26.3"
+      "0.168.0+26.3",
+      "0.167.0+26.3",
+      "0.166.2+26.3"
     ]
   },
-  "scope": "Global Tier Tagger 1.0.3 traffic reduction"
+  "scope": "Global Tier Tagger 1.0.4 scheduling and PrimeTiers offline support"
 }

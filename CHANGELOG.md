@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.0.4
+
+- Added PrimeTiers username fallback for offline Java players, with unverified matches labeled in profiles.
+- Improved refresh scheduling and removed departed players from pending background lookups.
+- Spread background refreshes and retries to reduce bursts, with one recovery probe after outages.
+- Let completed PrimeTiers player results appear without waiting for slower identity lookups.
+- Clarified connection errors and added Collapse Tiers' community Discord.
+
+Full tab coverage and the existing refresh intervals are preserved. Username fallback is specific to PrimeTiers; API errors and premium identity mismatches do not trigger it. Bedrock is excluded.
+
+Replace your old JAR with the **1.0.4** file matching your Minecraft version. Install only one Global Tier Tagger JAR.
+
+Supports **1.21.11, 26.1.2, 26.2, and 26.3** with Fabric Loader and Fabric API. The **26.3** build requires **Fabric API 0.166.2+26.3 or newer**.
+
+[Support Discord](https://discord.gg/j3QxZ7xYR4)
+
+
 ## 1.0.3
 
 - Reduced background refresh traffic while keeping everyone in tab eligible for tier lookup.

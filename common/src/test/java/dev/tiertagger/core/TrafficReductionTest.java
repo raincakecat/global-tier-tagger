@@ -51,7 +51,7 @@ class TrafficReductionTest {
   server.createContext("/",e->{calls.incrementAndGet();ProviderSafetyTest.respond(e,503,"service unavailable");});server.start();var before=TrafficStats.snapshot("pvptiers");
   try(var p=new AdditionalProvider("pvptiers",ProviderSafetyTest.base(server),clock::get)){
    p.request(ProviderSafetyTest.A);ProviderSafetyTest.await(()->p.lookup(ProviderSafetyTest.A).failed());long first=p.retryAtMillis();assertEquals(60_000,first-clock.get());
-   clock.set(first+1);p.requestRetry(ProviderSafetyTest.A);ProviderSafetyTest.await(()->calls.get()==2);ProviderSafetyTest.await(()->p.retryAtMillis()>clock.get());assertEquals(120_000,p.retryAtMillis()-clock.get());
+   clock.set(first+1);p.requestRetry(ProviderSafetyTest.A);ProviderSafetyTest.await(()->calls.get()==2);ProviderSafetyTest.await(()->p.retryAtMillis()>clock.get());assertTrue(p.retryAtMillis()-clock.get()>=120_000&&p.retryAtMillis()-clock.get()<=121_000);
    var after=TrafficStats.snapshot("pvptiers");assertEquals(2,after.requests()-before.requests());assertEquals(38,after.responseBodyBytes()-before.responseBodyBytes());p.suspend();assertTrue(p.retryAtMillis()>clock.get());
   }finally{server.stop(0);}
  }

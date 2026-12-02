@@ -12,6 +12,12 @@ public final class ProviderRegistry implements AutoCloseable {
  public void requestForeground(String provider,UUID player,String name){var p=providers.get(provider);if(p!=null){p.identify(player,name);p.requestForeground(player);}}
  public long retryAtMillis(String id){var p=providers.get(id);return p==null?0:p.retryAtMillis();}
  public long lastSuccessMillis(String id){var p=providers.get(id);return p==null?0:p.lastSuccessMillis();}
+ public boolean accepts(String provider,UUID id){var p=providers.get(provider);return p!=null&&p.accepts(id);}
+ public boolean usernameOnly(String provider,UUID id){var p=providers.get(provider);return p!=null&&p.usernameOnly(id);}
+ public void identify(String provider,UUID id,String name){var p=providers.get(provider);if(p!=null)p.identify(id,name);}
+ public long nextBackgroundAt(String provider,UUID id,boolean nearby,long now){return providers.get(provider).nextBackgroundAt(id,nearby,now);}
+ public void retainPlayers(Set<UUID> players){providers.values().forEach(p->p.retainPlayers(players));}
+ public void disconnect(){providers.values().forEach(RankingProvider::disconnect);}
  public void suspend(){providers.values().forEach(RankingProvider::suspend);}
  public void retainBackground(Set<String> selected){providers.forEach((id,p)->{if(!selected.contains(id))p.suspend();});}
  public void requestBackground(String provider,UUID id,String name,boolean nearby){var p=providers.get(provider);if(p!=null){p.identify(id,name);p.requestBackground(id,nearby);}}

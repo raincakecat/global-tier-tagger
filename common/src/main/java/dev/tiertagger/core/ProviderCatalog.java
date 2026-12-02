@@ -19,7 +19,7 @@ public final class ProviderCatalog {
   new Provider("crack","Crack Tiers",null,List.of("https://discord.gg/qypJ4GZv23")),
   new Provider("global","Global Tierlist",null,List.of("https://discord.gg/qaKa93AeUE")),
   new Provider("prime","PrimeTiers",null,List.of("https://discord.gg/HRKfDUS5YQ")),
-  new Provider("collapse","Collapse Tiers",null,List.of()),
+  new Provider("collapse","Collapse Tiers",null,List.of("https://discord.gg/9za54RbBzn")),
   new Provider("solar","Solar Tiers","UUID identity mapping not supplied",List.of()),
   new Provider("astra","AstraTiers","UUID identity mapping not supplied",List.of("https://discord.gg/ZYfQYvNkP7")),
   new Provider("cbtl","Combat Tierlist","UUID identity mapping not supplied",List.of()),

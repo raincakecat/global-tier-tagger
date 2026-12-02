@@ -20,10 +20,11 @@ public final class ProviderParsers {
    default->throw new IllegalArgumentException("Unknown provider");
   }out.keySet().retainAll(GameModes.ALL);return Map.copyOf(out);
  }
- public static Map<String,String> prime(String json,String expectedName){
+ public static Map<String,String> prime(String json,String expectedName){return prime(json,expectedName,false);}
+ public static Map<String,String> prime(String json,String expectedName,boolean offline){
   JsonObject player=JsonParser.parseString(json).getAsJsonObject();
   if(!expectedName.equalsIgnoreCase(player.get("username").getAsString()))throw new IllegalArgumentException("Player name mismatch");
-  if(!"premium".equalsIgnoreCase(player.get("platform").getAsString()))return Map.of();
+  if(!"premium".equalsIgnoreCase(player.get("platform").getAsString())&&!(offline&&"cracked".equalsIgnoreCase(player.get("platform").getAsString())))return Map.of();
   Map<String,String> ranks=new HashMap<>();Set<String> seen=new HashSet<>();
   for(var item:player.getAsJsonArray("tiers")){JsonObject row=item.getAsJsonObject();String raw=row.get("gamemode").getAsString();String m=switch(raw){case "mace-spear"->"spear-mace";case "nethertite"->"nethpot";default->mode(raw);};if(!seen.add(m))throw new IllegalArgumentException("Duplicate game mode");JsonElement rank=row.get("tier");if(tier(rank)==null)throw new IllegalArgumentException("Invalid tier");put(ranks,m,rank);}
   return Map.copyOf(ranks);

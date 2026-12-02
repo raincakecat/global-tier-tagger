@@ -10,6 +10,8 @@ import java.util.concurrent.*;
 /** Resolves premium identities once for both rank lookup and restriction checks. */
 public final class MinecraftIdentityResolver implements AutoCloseable {
  public record Identity(UUID uuid,String username) {}
+ public static final class AccountNotFound extends IllegalArgumentException {public AccountNotFound(){super("Premium Minecraft account not found");}}
+ public static Throwable cause(Throwable e){while((e instanceof CompletionException||e instanceof ExecutionException)&&e.getCause()!=null)e=e.getCause();return e;}
  private record Cached(Identity identity,long expires) {}
  private final URI endpoint;
  private long nextRequestAt;
@@ -31,7 +33,7 @@ public final class MinecraftIdentityResolver implements AutoCloseable {
    long wait=nextRequestAt-System.currentTimeMillis();if(wait>0)Thread.sleep(wait);nextRequestAt=System.currentTimeMillis()+1000;
    CompletableFuture<HttpResponse<byte[]>> future;synchronized(this){if(closed)throw new CancellationException();future=http.sendAsync(HttpRequest.newBuilder(endpoint.resolve(key)).timeout(Duration.ofSeconds(8)).GET().build(),HttpBodies.limited(65536));activeHttp=future;}HttpResponse<byte[]> response;try{response=future.get(9,TimeUnit.SECONDS);}catch(TimeoutException timeout){future.cancel(true);throw new HttpTimeoutException("Identity lookup timed out");}
    if(response.statusCode()==429){long seconds=RetryAfter.seconds(response.headers().firstValue("Retry-After").orElse("60"),60);nextRequestAt=System.currentTimeMillis()+Math.min(86400,seconds)*1000;throw new IllegalStateException("Minecraft account service rate limited");}
-   if(response.statusCode()==204||response.statusCode()==404)throw new IllegalArgumentException("Premium Minecraft account not found");
+   if(response.statusCode()==204||response.statusCode()==404)throw new AccountNotFound();
    if(response.statusCode()!=200)throw new IllegalStateException("Minecraft account service unavailable");
    JsonObject json=JsonParser.parseString(new String(response.body(),java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();String name=json.get("name").getAsString();if(!username.equalsIgnoreCase(name))throw new IllegalStateException("Minecraft identity did not match the requested username");
    Identity identity=new Identity(uuid(json.get("id").getAsString()),name);if(!PlayerLookup.supported(identity.uuid()))throw new IllegalStateException("Account service returned an unsupported Minecraft identity");cache.entrySet().removeIf(e->e.getValue().expires<=System.currentTimeMillis());if(cache.size()>=2048)cache.remove(cache.keySet().iterator().next());cache.put(key,new Cached(identity,System.currentTimeMillis()+300_000));result.complete(identity);
