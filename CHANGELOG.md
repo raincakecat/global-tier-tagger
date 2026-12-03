@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.5
+
+- Updated Prestige Tiers to its new player API.
+
+Replace the old JAR with the 1.0.5 file matching your Minecraft version.
+
+
 ## 1.0.4
 
 - Added PrimeTiers username fallback for offline Java players, with unverified matches labeled in profiles.

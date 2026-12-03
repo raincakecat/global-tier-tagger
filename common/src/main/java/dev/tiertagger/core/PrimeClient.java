@@ -39,7 +39,7 @@ public final class PrimeClient extends BatchedRankingProvider {
   synchronized(this){for(UUID id:batch){String name=names.get(id);if(name==null)throw new IllegalStateException("Player name unavailable");requested.put(id,name);}}
   batchNames=Map.copyOf(requested);
   String query=URLEncoder.encode(String.join(",",requested.values()),java.nio.charset.StandardCharsets.UTF_8);
-  return HttpRequest.newBuilder(URI.create(endpoint+"?names="+query)).timeout(Duration.ofSeconds(10)).header("Accept","application/json").header("User-Agent","GlobalTierTagger/1.0.4").GET().build();
+  return HttpRequest.newBuilder(URI.create(endpoint+"?names="+query)).timeout(Duration.ofSeconds(10)).header("Accept","application/json").header("User-Agent","GlobalTierTagger/1.0.5").GET().build();
  }
  @Override protected BatchResult parseBatch(String json,List<UUID> batch)throws Exception {
   Map<UUID,String> requested=batchNames;

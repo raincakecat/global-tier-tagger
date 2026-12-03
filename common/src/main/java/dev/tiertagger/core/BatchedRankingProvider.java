@@ -96,7 +96,7 @@ abstract class BatchedRankingProvider implements RankingProvider {
  }
  protected HttpRequest buildRequest(List<UUID> batch)throws Exception {
   String body=new Gson().toJson(Map.of("uuids",batch.stream().map(BatchedRankingProvider::key).toList()));
-  return HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(10)).header("Content-Type","application/json").header("Accept","application/json").header("User-Agent","GlobalTierTagger/1.0.4").POST(HttpRequest.BodyPublishers.ofString(body)).build();
+  return HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(10)).header("Content-Type","application/json").header("Accept","application/json").header("User-Agent","GlobalTierTagger/1.0.5").POST(HttpRequest.BodyPublishers.ofString(body)).build();
  }
  protected BatchResult parseBatch(String json,List<UUID> batch)throws Exception {
   JsonObject root=JsonParser.parseString(json).getAsJsonObject();
