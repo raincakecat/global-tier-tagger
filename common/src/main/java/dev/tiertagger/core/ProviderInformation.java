@@ -21,6 +21,8 @@ public final class ProviderInformation {
   case "global"->List.of("Player ranks are fetched using their premium Minecraft UUID.","Current ranks are displayed; peak tiers are not substituted.");
   case "prime"->List.of("Premium identities are verified when available. Offline Java players can use username matching.","Username-only results are unverified and kept separate from premium identities. Bedrock is excluded.","PrimeTiers does not retain tested-account UUIDs. Renamed or reused usernames may show missing or incorrect historical ranks.","Results are cached for five minutes and group lookups are batched.");
   case "collapse"->List.of("Ranks are fetched in UUID batches. Background refreshes are spaced five to fifteen minutes apart.","Only profiles with a linked Minecraft identity can display ranks.","Imported profiles without a linked identity remain unavailable.");
+  case "solar"->List.of("Linked, verified profiles are looked up by Minecraft UUID.","Only returned ranked modes are displayed; unlinked records are hidden.");
+  case "hutier"->List.of("Player placements are fetched by Minecraft UUID.","Retired placements display an R prefix. A ban is not treated as retirement.");
   default->throw new IllegalArgumentException("No supported provider information: "+id);
  };}
 }

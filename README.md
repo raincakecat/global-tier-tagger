@@ -3,7 +3,7 @@
 <img src="branding/icon-512.png" width="96" height="96" alt="Global Tier Tagger">
 
 A client-side Fabric mod by **raincakecat** for viewing Minecraft PvP tiers
-from 17 tier lists in one place.
+from 19 tier lists in one place.
 
 ## Download
 
@@ -17,6 +17,7 @@ Supports **1.21.11, 26.1.2, 26.2, and 26.3**. No server installation is needed.
 
 - Show up to three tiers above player names and your primary tier in tab.
 - Choose tier lists, game modes, and game-mode icons.
+- See retired placements with an R prefix, such as RLT3, when reported by the provider.
 - Browse full player profiles, grouped by tier list or game mode.
 - Check restrictions locally, including an on-demand online-player scan.
 - Find provider status, community Discords, and support in the menu.
@@ -40,7 +41,7 @@ Both keys can be changed in Minecraft Controls.
 
 McTiers, PvP Tiers, SubTiers, Lucnoxity, tiertests.com, MCPVP.com, PvPHQ,
 Nova Tiers, Prestige Tiers, Lunar Tiers, Nexus Tiers, JP Tiers, TierMC,
-Crack Tiers, Global Tierlist, PrimeTiers, and Collapse Tiers.
+Crack Tiers, Global Tierlist, PrimeTiers, Collapse Tiers, Solar Tiers, and HuTier.
 
 PrimeTiers uses premium username records; username changes or reuse can affect its ranks.
 Collapse Tiers displays ranks only for profiles with a linked Minecraft identity.

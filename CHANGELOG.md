@@ -1,5 +1,27 @@
 # Changelog
 
+## 1.0.6
+
+- Added Solar Tiers and HuTier, with player profiles, status, and community Discord links.
+- Added an R prefix to retired tiers reported by supported providers, such as RLT3 or RHT2.
+- Kept retired tiers in their usual tier colors with the existing game-mode icons.
+
+Replace your old JAR with the **1.0.6** file matching your Minecraft version. Install only one Global Tier Tagger JAR.
+
+Requires Fabric Loader and a matching Fabric API version:
+
+| Minecraft | Minimum Fabric API |
+| --- | --- |
+| 1.21.11 | 0.141.5+1.21.11 |
+| 26.1.2 | 0.155.2+26.1.2 |
+| 26.2 | 0.160.0+26.2 |
+| 26.3 | 0.167.0+26.3 |
+
+Retirement labels appear only when the provider supplies retirement information. Solar Tiers and HuTier require a matching linked Minecraft UUID.
+
+[Support Discord](https://discord.gg/j3QxZ7xYR4)
+
+
 ## 1.0.5
 
 - Updated Prestige Tiers to its new player API.

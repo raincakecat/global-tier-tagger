@@ -12,6 +12,6 @@ public final class McTiersParser {
    String pos=tier.equals("peak_tier") ? "peak_pos" : "pos";
    if(!rank.has(tier)||rank.get(tier).isJsonNull()||!rank.has(pos)||rank.get(pos).isJsonNull()) continue;
    int t=rank.get(tier).getAsInt(), v=rank.get(pos).getAsInt(); if(t>=1 && t<=5 && (v==0||v==1)) result.put(mode,(v==0?"HT":"LT")+t);
-  } return Map.copyOf(result);
+  } return Retirement.apply(result,root);
  }
 }

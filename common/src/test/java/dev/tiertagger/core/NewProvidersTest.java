@@ -46,7 +46,7 @@ class NewProvidersTest {
  }
  @Test void newProvidersHaveInfoAndUnfinishedListsStayHidden(){
   for(String id:List.of("global","prime","collapse")){assertTrue(ProviderCatalog.find(id).supported());assertFalse(ProviderInformation.details(id).isEmpty());}
-  for(String id:List.of("solar","astra","cbtl","central","crystalranked"))assertFalse(ProviderCatalog.find(id).supported());
+  for(String id:List.of("astra","cbtl","central","crystalranked"))assertFalse(ProviderCatalog.find(id).supported());
   assertNull(ProviderCatalog.find("sm"));
  }
 }

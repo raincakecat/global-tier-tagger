@@ -25,6 +25,6 @@ public final class SubTiersClient extends QueuedRankingProvider {
    int tier=rank.get("tier").getAsInt(),pos=rank.get("pos").getAsInt();if(tier<1||tier>5||(pos!=0&&pos!=1))throw new IllegalArgumentException("Invalid tier");
    result.put(mapping.getValue(),(pos==0?"HT":"LT")+tier);
   }
-  return Map.copyOf(result);
+  return Retirement.apply(result,root);
  }
 }

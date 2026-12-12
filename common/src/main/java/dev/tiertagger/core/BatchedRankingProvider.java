@@ -96,7 +96,7 @@ abstract class BatchedRankingProvider implements RankingProvider {
  }
  protected HttpRequest buildRequest(List<UUID> batch)throws Exception {
   String body=new Gson().toJson(Map.of("uuids",batch.stream().map(BatchedRankingProvider::key).toList()));
-  return HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(10)).header("Content-Type","application/json").header("Accept","application/json").header("User-Agent","GlobalTierTagger/1.0.5").POST(HttpRequest.BodyPublishers.ofString(body)).build();
+  return HttpRequest.newBuilder(endpoint).timeout(Duration.ofSeconds(10)).header("Content-Type","application/json").header("Accept","application/json").header("User-Agent","GlobalTierTagger/1.0.6").POST(HttpRequest.BodyPublishers.ofString(body)).build();
  }
  protected BatchResult parseBatch(String json,List<UUID> batch)throws Exception {
   JsonObject root=JsonParser.parseString(json).getAsJsonObject();
@@ -113,8 +113,9 @@ abstract class BatchedRankingProvider implements RankingProvider {
   JsonObject root=JsonParser.parseString(json).getAsJsonObject();if(!root.has("schemaVersion")||root.get("schemaVersion").getAsInt()!=1||!root.has("cacheSeconds")||!validCacheSeconds(root))throw new IllegalArgumentException("Invalid response");
   JsonObject players=root.getAsJsonObject("players");Set<String> keys=new HashSet<>();expected.forEach(id->keys.add(key(id)));if(!players.keySet().equals(keys))throw new IllegalArgumentException("Incomplete response");
   Map<UUID,Map<String,String>> result=new HashMap<>();for(UUID id:expected){JsonObject obj=players.getAsJsonObject(key(id));Map<String,String> ranks=new HashMap<>();for(var entry:obj.entrySet()){
-   if(!MODES.contains(entry.getKey())||!entry.getValue().isJsonPrimitive()||!entry.getValue().getAsJsonPrimitive().isString()||!TIERS.contains(entry.getValue().getAsString()))throw new IllegalArgumentException("Invalid tier");ranks.put(entry.getKey(),entry.getValue().getAsString());
-  }result.put(id,Map.copyOf(ranks));}return Map.copyOf(result);
+   String mode=entry.getKey();if(Set.of("retired","isRetired","is_retired","fullRetired","full_retired","retiredByGamemode","retired_by_gamemode").contains(mode))continue;
+   if(!MODES.contains(mode)||!entry.getValue().isJsonPrimitive()||!entry.getValue().getAsJsonPrimitive().isString()||!TIERS.contains(entry.getValue().getAsString().replaceFirst("^R","")))throw new IllegalArgumentException("Invalid tier");ranks.put(mode,entry.getValue().getAsString());
+  }result.put(id,Retirement.apply(ranks,obj));}return Map.copyOf(result);
  }
  public synchronized void suspend(){generation++;if(scheduledTask!=null)scheduledTask.cancel(false);if(activeHttp!=null)activeHttp.cancel(true);activeHttp=null;scheduled=false;pending.clear();inFlight.clear();foreground.clear();if(status.equals("Checking"))status=lastSuccess==0?"Not checked":ProviderCatalog.name(providerId)+" connected";}
  public synchronized void clear(){generation++;if(scheduledTask!=null)scheduledTask.cancel(false);if(activeHttp!=null)activeHttp.cancel(true);activeHttp=null;scheduled=false;lastSuccess=0;failedPlayer=null;pending.clear();inFlight.clear();foreground.clear();cache.clear();failures.clear();status="Not checked";onClear();}

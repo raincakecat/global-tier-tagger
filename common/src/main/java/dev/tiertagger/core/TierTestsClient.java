@@ -21,6 +21,6 @@ public final class TierTestsClient extends QueuedRankingProvider {
    String name=g.get("name").getAsString();String mode=switch(name){case "CRYSTAL"->"crystal";case "SWORD"->"sword";case "SMP"->"smp";case "NETH"->"nethpot";case "MACE"->"mace";case "UHC"->"uhc";default->null;};
    String raw=t.get("tier").getAsString();String rank=switch(raw){case "S","F"->raw;case "A_PLUS","B_PLUS","C_PLUS","D_PLUS"->raw.substring(0,1)+"+";case "A_MINUS","B_MINUS","C_MINUS","D_MINUS"->raw.substring(0,1)+"-";default->null;};
    if(mode!=null&&rank!=null)result.put(mode,rank);
-  }return Map.copyOf(result);
+  }return Retirement.apply(result,root);
  }
 }
